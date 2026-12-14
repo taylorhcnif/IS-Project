@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campfire S'mores Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 60%, #3b2316 100%);
+      color: #f8f5f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      max-width: 780px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: #ffcc80;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mode-toggle input {
+      accent-color: #ff7b00;
+      cursor: pointer;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .campfire-icon {
+      font-size: 3rem;
+      display: inline-block;
+      animation: flicker 1.5s infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); text-shadow: 0 0 10px #ff7b00; }
+      100% { transform: scale(1.1) rotate(2deg); text-shadow: 0 0 25px #ffae00; }
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      color: #ffb74d;
+      margin-top: 0.3rem;
+    }
+
+    header p {
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+    }
+
+    /* Dog Co-Pilot Box */
+    .buddy-box {
+      background: rgba(255, 183, 77, 0.12);
+      border: 1px solid rgba(255, 183, 77, 0.3);
+      border-radius: 14px;
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .buddy-box .label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ffcc80;
+    }
+
+    .dog-card {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0.4rem 0;
+      color: #ffffff;
+    }
+
+    .reaction-text {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    /* 3-Slot Builder */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .slot-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 1.2rem;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .slot-card.shuffling {
+      border-color: #ff9800;
+      transform: scale(1.03);
+    }
+
+    .slot-card h3 {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 0.8rem;
+    }
+
+    .item-display {
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fef08a;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.85rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #ff7b00, #ff5100);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(255, 111, 0, 0.4);
+    }
+
+    .secondary {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    /* Result Panel */
+    .result-panel {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      padding: 1.3rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #ff9800;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-panel h2 {
+      color: #ffb74d;
+      margin-bottom: 0.8rem;
+      font-size: 1.25rem;
+    }
+
+    .meter-container {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .meter-bar {
+      flex: 1;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4ade80, #facc15, #f87171);
+      transition: width 0.5s ease;
+    }
+
+    .verdict {
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    /* Saved Cookbook */
+    .cookbook {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 1.2rem;
+    }
+
+    .cookbook h3 {
+      margin-bottom: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    #saved-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    #saved-list li {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .empty-msg {
+      color: #94a3b8;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a class="back-link" href="fromscratch.html">← Back to Scratch Page</a>
+      <label class="mode-toggle" title="Allow any ingredient in any slot">
+        <input type="checkbox" id="chaos-mode" />
+        <span>🌪️ Full Chaos Mode</span>
+      </label>
+    </nav>
+
+    <header>
+      <div class="campfire-icon">🔥</div>
+      <h1>Campfire S'mores Lab</h1>
+      <p>Shuffle wild ingredients &amp; see which pup joins you by the fire!</p>
+    </header>
+
+    <section class="buddy-box">
+      <span class="label">Tonight's Campfire Co-Pilot:</span>
+      <div id="dog-display" class="dog-card">🐾 Ready to Shuffle!</div>
+      <p id="dog-reaction" class="reaction-text">Hit shuffle to see who gets the campfire spot.</p>
+    </section>
+
+    <section class="slots-grid">
+      <div class="slot-card">
+        <h3>1. The Base</h3>
+        <div id="base-slot" class="item-display">❓</div>
+      </div>
+
+      <div class="slot-card">
+        <h3>2. The Gooey Middle</h3>
+        <div id="middle-slot" class="item-display">❓</div>
+      </div>
+
+      <div class="slot-card">
+        <h3>3. The Wildcard</h3>
+        <div id="wildcard-slot" class="item-display">❓</div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="shuffle-btn" type="button" class="btn primary">🎲 Shuffle Ingredients</button>
+      <button id="roast-btn" type="button" class="btn secondary" disabled>🔥 Roast &amp; Save Combo</button>
+    </div>
+
+    <section id="result-panel" class="result-panel hidden">
+      <h2 id="combo-title">Your Custom S'more</h2>
+      <div class="meter-container">
+        <span>Chaos &amp; Sugar Level:</span>
+        <div class="meter-bar">
+          <div id="sugar-fill" class="meter-fill"></div>
+        </div>
+        <span id="sugar-label">0%</span>
+      </div>
+      <p id="combo-verdict" class="verdict"></p>
+    </section>
+
+    <section class="cookbook">
+      <h3>📖 Saved Campfire Creations</h3>
+      <ul id="saved-list">
+        <li class="empty-msg">No s'mores roasted yet. Shuffle and save your favorites!</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const dogs = [
+      {
+        emoji: "🐻",
+        name: "Bear",
+        reaction: "Bear is sitting patiently by the logs, hoping a graham cracker drops."
+      },
+      {
+        emoji: "🐕",
+        name: "Rico",
+        reaction: "Rico is wide-eyed and ready to guard the snack cooler!"
+      },
+      {
+        emoji: "🐾",
+        name: "Deja",
+        reaction: "Deja curled up right next to your chair for maximum warmth and cuddles."
+      }
+    ];
+
+    // All 9 of your custom ingredients
+    const allIngredients = [
+      { emoji: "🔥", name: "Marshmallows", category: "middle", chaos: 15 },
+      { emoji: "🍪", name: "Graham Crackers", category: "base", chaos: 10 },
+      { emoji: "🍫", name: "Fudge Stripes", category: "base", chaos: 25 },
+      { emoji: "🍫", name: "Hershey's", category: "middle", chaos: 15 },
+      { emoji: "🍓", name: "Starburst", category: "wildcard", chaos: 45 },
+      { emoji: "🍪", name: "Cookie Dough", category: "base", chaos: 35 },
+      { emoji: "🥜", name: "Reese's", category: "middle", chaos: 30 },
+      { emoji: "☁️", name: "Marshmallow Fluff", category: "middle", chaos: 25 },
+      { emoji: "🎪", name: "Circus Peanuts", category: "wildcard", chaos: 50 }
+    ];
+
+    const bases = allIngredients.filter((item) => item.category === "base");
+    const middles = allIngredients.filter((item) => item.category === "middle");
+    const wildcards = allIngredients.filter((item) => item.category === "wildcard");
+
+    const shuffleBtn = document.getElementById("shuffle-btn");
+    const roastBtn = document.getElementById("roast-btn");
+    const chaosModeCheckbox = document.getElementById("chaos-mode");
+    const dogDisplay = document.getElementById("dog-display");
+    const dogReaction = document.getElementById("dog-reaction");
+    const baseSlot = document.getElementById("base-slot");
+    const middleSlot = document.getElementById("middle-slot");
+    const wildcardSlot = document.getElementById("wildcard-slot");
+    const resultPanel = document.getElementById("result-panel");
+    const comboTitle = document.getElementById("combo-title");
+    const sugarFill = document.getElementById("sugar-fill");
+    const sugarLabel = document.getElementById("sugar-label");
+    const comboVerdict = document.getElementById("combo-verdict");
+    const savedList = document.getElementById("saved-list");
+    const slotCards = document.querySelectorAll(".slot-card");
+
+    let currentCombo = null;
+
+    function getRandomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function formatItem(item) {
+      return `${item.emoji} ${item.name}`;
+    }
+
+    function getPools() {
+      if (chaosModeCheckbox.checked) {
+        return {
+          basePool: allIngredients,
+          middlePool: allIngredients,
+          wildcardPool: allIngredients
+        };
+      }
+      return {
+        basePool: bases,
+        middlePool: middles,
+        wildcardPool: wildcards
+      };
+    }
+
+    shuffleBtn.addEventListener("click", () => {
+      const pools = getPools();
+
+      currentCombo = {
+        base: getRandomItem(pools.basePool),
+        middle: getRandomItem(pools.middlePool),
+        wildcard: getRandomItem(pools.wildcardPool)
+      };
+
+      baseSlot.textContent = formatItem(currentCombo.base);
+      middleSlot.textContent = formatItem(currentCombo.middle);
+      wildcardSlot.textContent = formatItem(currentCombo.wildcard);
+
+      const dog = getRandomItem(dogs);
+      dogDisplay.textContent = `${dog.emoji} ${dog.name}`;
+      dogReaction.textContent = dog.reaction;
+
+      roastBtn.disabled = false;
+    });
+
+    roastBtn.addEventListener("click", () => {
+      if (!currentCombo) return;
+
+      const items = Object.values(currentCombo);
+      const chaos = items.reduce((total, item) => total + item.chaos, 0);
+      const sugarLevel = Math.min(100, chaos);
+
+      comboTitle.textContent =
+        `${formatItem(currentCombo.base)} + ` +
+        `${formatItem(currentCombo.middle)} + ` +
+        `${formatItem(currentCombo.wildcard)}`;
+
+      sugarFill.style.width = `${sugarLevel}%`;
+      sugarLabel.textContent = `${sugarLevel}%`;
+      comboVerdict.textContent =
+        "This combination has been roasted and added to your campfire cookbook.";
+
+      resultPanel.classList.remove("hidden");
+
+      const emptyMessage = savedList.querySelector(".empty-msg");
+      if (emptyMessage) {
+        emptyMessage.remove();
+      }
+
+      const savedItem = document.createElement("li");
+      savedItem.textContent = comboTitle.textContent;
+      savedList.appendChild(savedItem);
+
+      roastBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
